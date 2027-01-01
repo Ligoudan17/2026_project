@@ -1,10 +1,13 @@
 package com.sky.handler;
 
+import com.sky.constant.MessageConstant;
 import com.sky.exception.BaseException;
 import com.sky.result.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.sql.SQLIntegrityConstraintViolationException;
 
 /**
  * 全局异常处理器，处理项目中抛出的业务异常
@@ -24,4 +27,17 @@ public class GlobalExceptionHandler {
         return Result.error(ex.getMessage());
     }
 
+    @ExceptionHandler
+    public Result exceptionHanlder(SQLIntegrityConstraintViolationException e){
+        log.error("异常信息：{}", e.getMessage());
+        //Duplicate entry 'liyi' for key 'employee.idx_username'
+        String message = e.getMessage();
+        if (message.contains("Duplicate entry")){
+            String[] s = message.split(" ");
+            String errorMsg=s[2]+ MessageConstant.ACCOUNT_HAVEN;
+            return Result.error(errorMsg);
+        }
+        return Result.error(MessageConstant.UNKNOWN_ERROR);
+
+    }
 }
